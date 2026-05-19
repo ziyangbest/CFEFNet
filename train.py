@@ -164,13 +164,10 @@ with Engine(custom_parser=parser) as engine:
                 aux_rate = 0.2
 
                 out = model(imgs, modal_xs, gts)
-                # loss =0.5*F.cross_entropy(out, gts,reduction='mean', ignore_index=config.background) +0.5*criterionz(out, gts) 
+                
                 class_weight_semantic = torch.from_numpy(np.array(
                         [1.5105, 16.6591, 29.4238, 34.6315, 40.0845, 41.4357, 47.9794, 45.3725, 44.9000])).float().cuda()
-                # loss =F.cross_entropy(out, gts,reduction='mean', ignore_index=config.background,weight=class_weight_semantic)+criterionz(out, gts) #baseline
-                # loss =F.cross_entropy(out, gts,reduction='mean', ignore_index=config.background)+criteriony(out, gts)
-                # loss = model(imgs, modal_xs, gts)
-                loss =F.cross_entropy(out, gts,reduction='mean', ignore_index=config.background)
+                loss =F.cross_entropy(out, gts,reduction='mean', ignore_index=config.background) +criterionz(out, gts) 
                 # reduce the whole loss over multi-gpu
                 if engine.distributed:
                     reduce_loss = all_reduce_tensor(loss, world_size=engine.world_size)
